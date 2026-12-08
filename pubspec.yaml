@@ -1,0 +1,41 @@
+name: quran_app
+description: تطبيق مجاني وغير متصل لتحفيظ القرآن الكريم وتعليم التجويد للأطفال.
+publish_to: 'none'
+version: 0.2.0+2
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # إدارة الحالة والتنقل
+  flutter_riverpod: ^2.5.1
+  go_router: ^14.2.0
+
+  # البيانات المحلية والشبكة
+  sqflite: ^2.3.3
+  dio: ^5.5.0
+  path_provider: ^2.1.4
+  shared_preferences: ^2.3.2
+
+  # الصوت والرسوم المتحركة
+  just_audio: ^0.9.40
+  lottie: ^3.1.2
+
+  # الذكاء الاصطناعي دون اتصال (نماذج ONNX)
+  onnxruntime: ^1.4.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+
+  fonts:
+    - family: UthmanicHafs
+      fonts:
+        - asset: assets/fonts/UthmanicHafs.ttf
