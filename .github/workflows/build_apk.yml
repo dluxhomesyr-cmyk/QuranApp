@@ -26,6 +26,35 @@ jobs:
       - name: Generate Android platform files
         run: flutter create . --platforms=android
 
+      - name: Configure Android SDK and Permissions
+        run: |
+          python3 -c '
+          import re, os
+
+          # Add INTERNET permission to AndroidManifest.xml
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          if os.path.exists(manifest_path):
+              with open(manifest_path, "r", encoding="utf-8") as f:
+                  content = f.read()
+              internet_perm = "    <uses-permission android:name=\"android.permission.INTERNET\"/>"
+              if "android.permission.INTERNET" not in content:
+                  content = re.sub(r"(<application.*?>)", f"{internet_perm}\n\\1", content, flags=re.DOTALL)
+              with open(manifest_path, "w", encoding="utf-8") as f:
+                  f.write(content)
+
+          # Update build.gradle / build.gradle.kts for compileSdk = 36 and minSdk = 24
+          for gradle_file in ["android/app/build.gradle", "android/app/build.gradle.kts"]:
+              if os.path.exists(gradle_file):
+                  with open(gradle_file, "r", encoding="utf-8") as f:
+                      gcontent = f.read()
+                  gcontent = re.sub(r"compileSdk\s*=?\s*\d+", "compileSdk = 36", gcontent)
+                  gcontent = re.sub(r"compileSdkVersion\s+\d+", "compileSdkVersion 36", gcontent)
+                  gcontent = re.sub(r"minSdk\s*=?\s*\d+", "minSdk = 24", gcontent)
+                  gcontent = re.sub(r"minSdkVersion\s+\d+", "minSdkVersion 24", gcontent)
+                  with open(gradle_file, "w", encoding="utf-8") as f:
+                      f.write(gcontent)
+          '
+
       - name: Get dependencies
         run: flutter pub get
 
