@@ -1,69 +1,35 @@
-﻿name: Build Android APK
-
+﻿name: build
 on:
   push:
+    branches: [ main ]
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Setup Flutter (stable)
-        uses: subosito/flutter-action@v2
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
         with:
-          channel: stable
-          cache: true
-
-      - name: Generate Android platform files
-        run: flutter create . --platforms=android
-
-      - name: Configure Android SDK and Permissions
+          channel: 'stable'
+      - name: Generate Android and Configure SDK 36
         run: |
-          python3 -c '
-          import re, os
-
-          # Add INTERNET permission to AndroidManifest.xml
-          manifest_path = "android/app/src/main/AndroidManifest.xml"
-          if os.path.exists(manifest_path):
-              with open(manifest_path, "r", encoding="utf-8") as f:
-                  content = f.read()
-              internet_perm = "    <uses-permission android:name=\"android.permission.INTERNET\"/>"
-              if "android.permission.INTERNET" not in content:
-                  content = re.sub(r"(<application.*?>)", f"{internet_perm}\n\\1", content, flags=re.DOTALL)
-              with open(manifest_path, "w", encoding="utf-8") as f:
-                  f.write(content)
-
-          # Update build.gradle / build.gradle.kts for compileSdk = 36 and minSdk = 24
-          for gradle_file in ["android/app/build.gradle", "android/app/build.gradle.kts"]:
-              if os.path.exists(gradle_file):
-                  with open(gradle_file, "r", encoding="utf-8") as f:
-                      gcontent = f.read()
-                  gcontent = re.sub(r"compileSdk\s*=?\s*\d+", "compileSdk = 36", gcontent)
-                  gcontent = re.sub(r"compileSdkVersion\s+\d+", "compileSdkVersion 36", gcontent)
-                  gcontent = re.sub(r"minSdk\s*=?\s*\d+", "minSdk = 24", gcontent)
-                  gcontent = re.sub(r"minSdkVersion\s+\d+", "minSdkVersion 24", gcontent)
-                  with open(gradle_file, "w", encoding="utf-8") as f:
-                      f.write(gcontent)
-          '
-
-      - name: Get dependencies
-        run: flutter pub get
-
+          flutter create . --platforms=android
+          sed -i 's/compileSdk = .*/compileSdk = 36/g' android/app/build.gradle.kts
+          sed -i 's/minSdk = .*/minSdk = 24/g' android/app/build.gradle.kts
+          sed -i 's/compileSdkVersion .*/compileSdkVersion 36/g' android/app/build.gradle 2>/dev/null || true
+          sed -i 's/minSdkVersion .*/minSdkVersion 24/g' android/app/build.gradle 2>/dev/null || true
+          sed -i 's/android:label="[^"]*"/android:label="غِراس الهُدى"/g' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/g' android/app/src/main/AndroidManifest.xml
       - name: Build release APK
-        run: flutter build apk --release
-
+        run: |
+          flutter pub get
+          flutter build apk --release
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: QuranApp-release-apk
+          name: QuranApp-Release-APK
           path: build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
