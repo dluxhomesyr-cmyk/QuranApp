@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 class MushafSurahData {
+  String get revelationType => 'Meccan';
   const MushafSurahData({
     required this.number,
     required this.name,
