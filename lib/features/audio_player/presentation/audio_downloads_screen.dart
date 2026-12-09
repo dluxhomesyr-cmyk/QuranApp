@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -186,10 +186,10 @@ class _AudioDownloadsScreenState extends ConsumerState<AudioDownloadsScreen> {
                   },
                   child: Container(
                     decoration: BoxDecoration(
-                      color: isSelected ? AppColors.leaf : Colors.white,
+                      color: isSelected ? AppColors.primary : Colors.white,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: isSelected ? AppColors.leaf : Colors.grey.shade300,
+                        color: isSelected ? AppColors.primary : Colors.grey.shade300,
                       ),
                     ),
                     alignment: Alignment.center,
