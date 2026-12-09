@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 
-/// ألوان مرحة مناسبة للأطفال.
 class AppColors {
   AppColors._();
 
-  static const Color primary = Color(0xFF7C4DFF);
-  static const Color sun = Color(0xFFFFC107);
-  static const Color leaf = Color(0xFF43A047);
-  static const Color sky = Color(0xFF29B6F6);
-  static const Color candy = Color(0xFFFF5C8D);
-  static const Color orange = Color(0xFFFF9800);
-  static const Color background = Color(0xFFFFF8E1);
-  static const Color ink = Color(0xFF3E2C6B);
+  static const Color emeraldGreen = Color(0xFF0D4D3B);
+  static const Color softGold = Color(0xFFC8A951);
+  static const Color parchment = Color(0xFFFBF9F4);
+  static const Color darkBackground = Color(0xFF121816);
+  static const Color ink = Color(0xFF1E2923);
+  static const Color lightInk = Color(0xFF64748B);
+  static const Color primary = Color(0xFF0D4D3B);
+  static const Color accent = Color(0xFFC8A951);
 }
 
 class AppTheme {
@@ -19,48 +18,43 @@ class AppTheme {
 
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
+      seedColor: AppColors.emeraldGreen,
       brightness: Brightness.light,
+      primary: AppColors.emeraldGreen,
+      secondary: AppColors.softGold,
     );
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: AppColors.background,
+      scaffoldBackgroundColor: AppColors.parchment,
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.emeraldGreen,
         foregroundColor: Colors.white,
         centerTitle: true,
         elevation: 0,
         titleTextStyle: TextStyle(
-          fontSize: 22,
+          fontSize: 20,
           fontWeight: FontWeight.bold,
           color: Colors.white,
+          fontFamily: 'AmiriQuran',
         ),
       ),
       cardTheme: CardThemeData(
-        elevation: 4,
+        elevation: 2,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(16),
         ),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          minimumSize: const Size(64, 56),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
+        color: Colors.white,
       ),
       textTheme: const TextTheme(
         headlineSmall: TextStyle(
-          fontSize: 24,
+          fontSize: 22,
           fontWeight: FontWeight.bold,
           color: AppColors.ink,
         ),
         titleLarge: TextStyle(
-          fontSize: 20,
+          fontSize: 18,
           fontWeight: FontWeight.bold,
           color: AppColors.ink,
         ),
