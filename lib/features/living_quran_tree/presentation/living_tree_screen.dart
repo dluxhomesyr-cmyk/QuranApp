@@ -9,82 +9,140 @@ class LivingTreeScreen extends StatefulWidget {
 }
 
 class _LivingTreeScreenState extends State<LivingTreeScreen> {
-  int _treeLevel = 3;
-  int _waterPoints = 140;
-  int _fruitsCount = 5;
-  double _health = 1.0;
+  int _treeStage = 0; // 0: جافة ومجدبة | 1: براعم وأوراق خضراء | 2: أزهار متفتحة | 3: مثمرة بالسور المحفوظة
+  int _waterDrops = 0;
+  final List<String> _completedSurahs = ['الفاتحة', 'الملك', 'يس', 'الواقعة', 'الرحمن', 'النبأ'];
 
   void _waterTree() {
     setState(() {
-      _waterPoints += 20;
-      if (_waterPoints >= 200) {
-        _treeLevel++;
-        _fruitsCount += 2;
-        _waterPoints = 0;
+      _waterDrops += 25;
+      if (_waterDrops >= 100 && _treeStage < 3) {
+        _treeStage++;
+        _waterDrops = 0;
       }
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('رويَت شجرة القرآن بنجاح! لقد نمت وأثمرت ثماراً مباركة.')),
+      SnackBar(
+        content: Text(_treeStage == 0
+            ? 'سُقيت الشجرة! بدأت تظهر بعض البراعم الخضراء.'
+            : _treeStage == 1
+                ? 'رائع! تفتحت الأزهار الجميلة على أغصان الشجرة.'
+                : 'تبارك الله! أثمرت الشجرة سور القرآن الكريم المباركة.'),
+      ),
     );
+  }
+
+  void _resetTree() {
+    setState(() {
+      _treeStage = 0;
+      _waterDrops = 0;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    String stageTitle = '';
+    Color treeColor = Colors.brown;
+    IconData treeIcon = Icons.dry_rounded;
+
+    if (_treeStage == 0) {
+      stageTitle = 'شجرة جافة وبحاجة للرعاية والحفظ';
+      treeColor = Colors.brown.shade400;
+      treeIcon = Icons.dry_rounded;
+    } else if (_treeStage == 1) {
+      stageTitle = 'تبدأ بالازخضار وبصق أوراق جديدة';
+      treeColor = Colors.lightGreen;
+      treeIcon = Icons.spa_rounded;
+    } else if (_treeStage == 2) {
+      stageTitle = 'أزهار متفتحة وعبق قرآني مبارك';
+      treeColor = AppColors.leaf;
+      treeIcon = Icons.local_florist_rounded;
+    } else {
+      stageTitle = 'شجرة مثمرة يانعة بالسور المحفوظة';
+      treeColor = Colors.green.shade800;
+      treeIcon = Icons.park_rounded;
+    }
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('شجرة القرآن الحية (تكبر بالحفظ والتلاوة)'),
+        title: const Text('شجرة القرآن الحية (من الجفاف إلى الإثمار)'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh_rounded),
+            tooltip: 'إعادة ضبط الشجرة',
+            onPressed: _resetTree,
+          ),
+        ],
       ),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFE8F5E9), AppColors.background],
+            colors: [
+              _treeStage == 0 ? Colors.brown.shade50 : const Color(0xFFE8F5E9),
+              AppColors.background,
+            ],
           ),
         ),
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
             children: [
-              // معلومات الشجرة
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _InfoBadge(title: 'المستوى', value: '$_treeLevel', icon: Icons.park_rounded, color: AppColors.leaf),
-                  _InfoBadge(title: 'نقاط الماء', value: '$_waterPoints/200', icon: Icons.water_drop_rounded, color: AppColors.sky),
-                  _InfoBadge(title: 'الثمار', value: '$_fruitsCount', icon: Icons.eco_rounded, color: AppColors.sun),
+                  _Badge(title: 'المرحلة', value: '$_treeStage / 3', icon: Icons.trending_up_rounded, color: AppColors.primary),
+                  _Badge(title: 'الري والحفظ', value: '$_waterDrops%', icon: Icons.water_drop_rounded, color: AppColors.sky),
+                  _Badge(title: 'الثمار', value: '${_treeStage == 3 ? _completedSurahs.length : 0}', icon: Icons.eco_rounded, color: AppColors.sun),
                 ],
               ),
-              const Spacer(),
-              // رسم الشجرة الحية التفاعلية
-              Container(
-                height: 280,
-                width: 280,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.leaf.withOpacity(0.15),
-                  border: Border.all(color: AppColors.leaf, width: 3),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.park_rounded, size: 120, color: AppColors.leaf),
-                    const SizedBox(height: 12),
-                    Text(
-                      'شجرة القرآن - مستوى $_treeLevel',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.ink),
+              const SizedBox(height: 20),
+              Expanded(
+                child: Center(
+                  child: Container(
+                    width: 260,
+                    height: 260,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: treeColor.withOpacity(0.15),
+                      border: Border.all(color: treeColor, width: 3),
                     ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      '«كلما قرأت وحفظت، ازدهرت شجرتك ونمت»',
-                      style: TextStyle(fontSize: 12, color: Colors.grey),
-                      textAlign: TextAlign.center,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(treeIcon, size: 100, color: treeColor),
+                        const SizedBox(height: 12),
+                        Text(
+                          stageTitle,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: treeColor),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-              const Spacer(),
-              // زر سقي الشجرة
+              if (_treeStage == 3) ...[
+                const Text(
+                  'ثمار السور المحفوظة على الأغصان:',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.primary),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
+                  children: _completedSurahs
+                      .map((s) => Chip(
+                            backgroundColor: AppColors.sun.withOpacity(0.3),
+                            avatar: const Icon(Icons.eco_rounded, size: 16, color: AppColors.sun),
+                            label: Text('سورة $s', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                          ))
+                      .toList(),
+                ),
+                const SizedBox(height: 16),
+              ],
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
@@ -94,8 +152,11 @@ class _LivingTreeScreenState extends State<LivingTreeScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                   ),
-                  icon: const Icon(Icons.water_drop_rounded, size: 26),
-                  label: const Text('اسقِ الشجرة الآن (أكملت ورد اليوم)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  icon: const Icon(Icons.water_drop_rounded, size: 24),
+                  label: Text(
+                    _treeStage < 3 ? 'اسقِ الشجرة بحفظ آية جديدة' : 'الشجرة ممتلئة بالثمار المباركة!',
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
                   onPressed: _waterTree,
                 ),
               ),
@@ -108,8 +169,8 @@ class _LivingTreeScreenState extends State<LivingTreeScreen> {
   }
 }
 
-class _InfoBadge extends StatelessWidget {
-  const _InfoBadge({required this.title, required this.value, required this.icon, required this.color});
+class _Badge extends StatelessWidget {
+  const _Badge({required this.title, required this.value, required this.icon, required this.color});
 
   final String title;
   final String value;
@@ -119,19 +180,18 @@ class _InfoBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 6)],
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 4)],
       ),
       child: Column(
         children: [
-          Icon(icon, color: color, size: 28),
-          const SizedBox(height: 4),
-          Text(title, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+          Icon(icon, color: color, size: 24),
           const SizedBox(height: 2),
-          Text(value, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: color)),
+          Text(title, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+          Text(value, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: color)),
         ],
       ),
     );

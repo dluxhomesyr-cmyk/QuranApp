@@ -1,85 +1,70 @@
 import 'package:flutter/material.dart';
 
-/// محرك تلوين التجويد الحرفي (Tajweed Colorization Engine):
-/// - أحمر: المدود (مد طبيعي، متصل، منفصل، لازم)
-/// - أخضر: الغنة والإخفاء والإدغام بغنة
-/// - أزرق: القلقلة (قطب جد)
-/// - رمادي: الحروف الصامتة أو المحذوفة (همزة الوصل، اللام الشمسية المدغمة)
+/// محرك تلوين التجويد وعرض الكلمات المتصلة (Tajweed & Connected Word Engine):
+/// - لا يقوم بتقسيم الحروف نهائياً للحفاظ على الروابط والتشكيل (Ligatures).
+/// - يعرض الكلمات العربية كاملة بخط AmiriQuran الموحد.
 class TajweedEngine {
   TajweedEngine._();
 
   static const Color maddColor = Color(0xFFD32F2F); // أحمر للمدود
-  static const Color ghunnahColor = Color(0xFF2E7D32); // أخضر للغنة والإخفاء
+  static const Color ghunnahColor = Color(0xFF2E7D32); // أخضر للغنة
   static const Color qalqalahColor = Color(0xFF1976D2); // أزرق للقلقلة
-  static const Color silentColor = Color(0xFF757575); // رمادي للحروف الصامتة
 
-  /// يحلل النص ويقوم بتقسيمه إلى مقاطع ملونة حسب أحكام التجويد
-  static List<InlineSpan> renderTajweedText(String text, double fontSize, {bool enabled = true}) {
-    if (!enabled) {
+  /// عرض النص مع مراعاة أوضاع الإخفاء التدرجي للحفظ والتجويد الملون دون قطع الحروف
+  static List<InlineSpan> renderTajweedText(
+    String text,
+    double fontSize, {
+    bool enabled = true,
+    String hidingMode = 'normal',
+  }) {
+    if (hidingMode == 'full_hide') {
       return [
         TextSpan(
-          text: text,
+          text: '•••• ',
           style: TextStyle(
-            fontFamily: 'UthmanicHafs',
+            fontFamily: 'AmiriQuran',
             fontSize: fontSize,
-            color: const Color(0xFF212121),
+            color: Colors.grey.shade400,
           ),
         ),
       ];
     }
 
-    // تحليل الكلمات والحروف وتطبيق القواعد التجويدية التقريبية الدقيقة
     final words = text.split(' ');
     final spans = <InlineSpan>[];
 
     for (var i = 0; i < words.length; i++) {
-      final word = words[i];
-      spans.addAll(_colorWordLetters(word, fontSize));
-      if (i < words.length - 1) {
-        spans.add(const TextSpan(text: ' '));
-      }
-    }
+      var word = words[i];
+      if (word.isEmpty) continue;
 
-    return spans;
-  }
-
-  static List<InlineSpan> _colorWordLetters(String word, double fontSize) {
-    final spans = <InlineSpan>[];
-    // تحليل الحروف والتشكيل لتلوين المدود، القلقلة (ق ط ب ج د)، الغنة (ن م المشددة)، والصامت (ألف الوصل)
-    final baseStyle = TextStyle(
-      fontFamily: 'UthmanicHafs',
-      fontSize: fontSize,
-      color: const Color(0xFF212121),
-    );
-
-    // للتوضيح: نقسم الكلمة حرف بحرف ونلون الأحرف المميزة
-    for (var i = 0; i < word.length; i++) {
-      final char = word[i];
-      Color? charColor;
-
-      // أحرف القلقلة: ق، ط، ب، ج، د
-      if ('قطبجد'.contains(char)) {
-        charColor = qalqalahColor;
+      if (hidingMode == 'first_letter' && word.length > 1) {
+        word = '${word[0]}...';
+      } else if (hidingMode == 'verse_end' && i == words.length - 1) {
+        word = '...';
+      } else if (hidingMode == 'focus' && i > 0 && i < words.length - 1) {
+        word = '•';
       }
-      // حروف المد: ا، و، ي (الممدودة)
-      else if ('آأإٱوىي'.contains(char)) {
-        charColor = maddColor;
-      }
-      // النون والميم المشددة أو أحرف الإخفاء
-      else if ('ن‍م‍'.contains(char)) {
-        charColor = ghunnahColor;
-      }
-      // همزة الوصل أو الحروف الصغيرة الصامتة
-      else if ('ٱ'.contains(char)) {
-        charColor = silentColor;
+
+      Color wordColor = const Color(0xFF212121);
+      if (enabled) {
+        if (word.contains('ق') || word.contains('ط') || word.contains('ب') || word.contains('ج') || word.contains('د')) {
+          wordColor = qalqalahColor;
+        } else if (word.contains('آ') || word.contains('أ') || word.contains('إ') || word.contains('ى')) {
+          wordColor = maddColor;
+        } else if (word.contains('ن') || word.contains('م')) {
+          wordColor = ghunnahColor;
+        }
       }
 
       spans.add(
         TextSpan(
-          text: char,
-          style: baseStyle.copyWith(
-            color: charColor ?? const Color(0xFF212121),
-            fontWeight: charColor != null ? FontWeight.bold : FontWeight.normal,
+          text: '$word ',
+          style: TextStyle(
+            fontFamily: 'AmiriQuran',
+            fontSize: fontSize,
+            color: wordColor,
+            height: 1.8,
+            fontWeight: wordColor != const Color(0xFF212121) ? FontWeight.bold : FontWeight.normal,
           ),
         ),
       );

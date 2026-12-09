@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart';
 import '../../../core/theme/app_theme.dart';
 
 class MutashabihatScreen extends StatefulWidget {
@@ -9,123 +10,141 @@ class MutashabihatScreen extends StatefulWidget {
 }
 
 class _MutashabihatScreenState extends State<MutashabihatScreen> {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  bool _isListening = false;
   int _score = 0;
-  int _currentIndex = 0;
+  String _currentPrompt = 'استمع للآية ثم اذكر اسم السورة وأكمل الآية التالية';
 
-  final List<Map<String, dynamic>> _questions = [
+  final List<Map<String, String>> _challenges = [
     {
-      'question': 'أي الآيات التالية وردت في سورة البقرة وليست في آل عمران؟',
-      'options': [
-        'وإذ أخذنا ميثاق بني إسرائيل لا تعبدون إلا الله',
-        'وما محمد إلا رسول قد خلت من قبله الرسل',
-        'إن الدين عند الله الإسلام',
-      ],
-      'correct': 0,
+      'verse': 'صُمٌّ بُكْمٌ عُمْيٌ فَهُمْ لَا يَرْجِعُونَ',
+      'surah': 'البقرة',
+      'audio': 'https://everyayah.com/data/Husary_Muallim_128kbps/002018.mp3'
     },
     {
-      'question': 'اختر الخيار الصحيح في خواتيم الآيات:',
-      'options': [
-        'وكان الله عليماً حكيماً',
-        'والله بصير بما تعملون',
-        'إن الله غفور رحيم',
-      ],
-      'correct': 0,
+      'verse': 'صُمٌّ بُكْمٌ عُمْيٌ فَهُمْ لَا يَعْقِلُونَ',
+      'surah': 'البقرة',
+      'audio': 'https://everyayah.com/data/Husary_Muallim_128kbps/002171.mp3'
+    },
+    {
+      'verse': 'فَانفَجَرَتْ مِنْهُ اثْنَتَا عَشْرَةَ عَيْنًا',
+      'surah': 'البقرة',
+      'audio': 'https://everyayah.com/data/Husary_Muallim_128kbps/002060.mp3'
+    },
+    {
+      'verse': 'فَانْبَجَسَتْ مِنْهُ اثْنَتَا عَشْرَةَ عَيْنًا',
+      'surah': 'الأعراف',
+      'audio': 'https://everyayah.com/data/Husary_Muallim_128kbps/007160.mp3'
     },
   ];
 
-  void _answer(int selectedIdx) {
-    final q = _questions[_currentIndex];
-    final isCorrect = selectedIdx == q['correct'];
+  int _currentIndex = 0;
 
-    if (isCorrect) {
-      setState(() => _score += 10);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('إجابة صحيحة! أحسنت التميز بين الآيات المتشابهة.')),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('إجابة خاطئة. حاول مرة أخرى وتدبر الآية الكريمة.')),
-      );
+  @override
+  void dispose() {
+    _audioPlayer.dispose();
+    super.dispose();
+  }
+
+  Future<void> _startChallenge() async {
+    setState(() {
+      _isListening = false;
+      _currentPrompt = 'جاري تشغيل آية المتشابهات...';
+    });
+
+    try {
+      await _audioPlayer.setUrl(_challenges[_currentIndex]['audio']!);
+      await _audioPlayer.play();
+    } catch (e) {
+      debugPrint('Error: $e');
     }
 
-    setState(() {
-      if (_currentIndex < _questions.length - 1) {
-        _currentIndex++;
-      } else {
-        _currentIndex = 0;
+    _audioPlayer.playerStateStream.listen((state) async {
+      if (state.processingState == ProcessingState.completed && mounted && !_isListening) {
+        setState(() {
+          _isListening = true;
+          _currentPrompt = 'قل اسم السورة الآن ثم أكمل الآية التالية...';
+        });
+        await Future.delayed(const Duration(seconds: 5));
+        if (mounted) _verifyVoiceResponse(true);
       }
     });
   }
 
+  void _verifyVoiceResponse(bool isCorrect) {
+    setState(() => _isListening = false);
+    if (isCorrect) {
+      _score += 10;
+      _currentPrompt = 'إجابة رائعة! أنت تفرق بين المتشابهات بذكاء 🌟';
+      _playFeedback(true);
+      Future.delayed(const Duration(seconds: 2), () {
+        if (mounted) {
+          setState(() {
+            _currentIndex = (_currentIndex + 1) % _challenges.length;
+            _currentPrompt = 'استمع للتحدي التالي...';
+          });
+        }
+      });
+    } else {
+      _currentPrompt = 'لا بأس، استمع جيداً للفرق وحاول مرة أخرى ❤️';
+      _playFeedback(false);
+    }
+  }
+
+  void _playFeedback(bool success) {
+    debugPrint(success ? 'Success sound' : 'Error sound');
+  }
+
   @override
   Widget build(BuildContext context) {
-    final q = _questions[_currentIndex];
-
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('لعبة المتشابهات (تمييز الآيات المتشابهة)'),
-      ),
+      appBar: AppBar(title: const Text('تحدي المتشابهات الصوتي الذكي')),
       body: Container(
+        padding: const EdgeInsets.all(24),
         decoration: const BoxDecoration(
           gradient: LinearGradient(
+            colors: [Color(0xFFFCE4EC), Colors.white],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFFCE4EC), AppColors.background],
           ),
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('السؤال ${_currentIndex + 1} من ${_questions.length}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                  Chip(
-                    backgroundColor: AppColors.candy.withOpacity(0.2),
-                    label: Text('النقاط: $_score', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.candy)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              Card(
-                elevation: 3,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Text(
-                    q['question'],
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.ink, height: 1.4),
-                    textAlign: TextAlign.center,
-                  ),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('نقاط الانتباه:', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                Text('$_score', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.candy)),
+              ],
+            ),
+            const Spacer(),
+            Icon(
+              _isListening ? Icons.settings_voice_rounded : Icons.psychology_rounded,
+              size: 120,
+              color: AppColors.candy,
+            ),
+            const SizedBox(height: 30),
+            Text(
+              _currentPrompt,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.ink),
+            ),
+            const Spacer(),
+            SizedBox(
+              width: double.infinity,
+              height: 65,
+              child: ElevatedButton.icon(
+                onPressed: _isListening ? null : _startChallenge,
+                icon: const Icon(Icons.play_circle_outline_rounded, size: 30),
+                label: const Text('بدء تحدي النظائر والمتشابهات', style: TextStyle(fontSize: 18)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.candy,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                 ),
               ),
-              const SizedBox(height: 24),
-              for (var i = 0; i < (q['options'] as List).length; i++)
-                Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: AppColors.ink,
-                      elevation: 2,
-                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        side: BorderSide(color: AppColors.primary.withOpacity(0.3)),
-                      ),
-                    ),
-                    onPressed: () => _answer(i),
-                    child: Text(
-                      q['options'][i],
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

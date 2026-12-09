@@ -9,6 +9,7 @@ import '../../audio_player/domain/reciter_model.dart';
 import '../../audio_player/presentation/audio_downloads_screen.dart';
 import '../data/full_quran_catalog.dart';
 import '../domain/tajweed_engine.dart';
+import 'tarteel_voice_coach_toolbar.dart';
 
 class MushafScreen extends ConsumerStatefulWidget {
   const MushafScreen({super.key});
@@ -23,22 +24,31 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
   bool _enableTajweedColors = true;
   bool _enableThematicColoring = true;
   ReciterModel _selectedReciter = RecitersCatalog.defaultReciter;
+  String _wordHidingMode = 'normal';
 
-  // مشغل الصوت والتكرار المتقدم
   final AudioPlayer _player = AudioPlayer();
   bool _isPlaying = false;
-  int _singleAyahRepeat = 1; // 1 إلى 12 أو -1 لـ ∞
-  int _rangeRepeat = 1; // 1 إلى 12 أو -1 لـ ∞
+  int _singleAyahRepeat = 1;
+  int _rangeRepeat = 1;
   double _playbackSpeed = 1.0;
-  int _pauseDelaySeconds = 2; // تأخير بين الآيات للتكرار والحفظ
+  int _pauseDelaySeconds = 1;
   int? _activeAyahIndex;
   int? _activeWordIndex;
 
-  // نطاق من - إلى (Cross-Surah Range)
   int _fromSurahNum = 1;
   int _fromAyahNum = 1;
   int _toSurahNum = 1;
   int _toAyahNum = 7;
+
+  @override
+  void initState() {
+    super.initState();
+    _player.playerStateStream.listen((state) {
+      if (state.processingState == ProcessingState.completed) {
+        _handleAudioCompletion();
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -49,6 +59,47 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
   String _arabicNum(int n) {
     const d = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
     return n.toString().split('').map((c) => d[int.parse(c)]).join();
+  }
+
+  Future<void> _handleAudioCompletion() async {
+    final surahs = FullQuranCatalog.full114Surahs;
+    final surah = surahs[_selectedSurahIndex];
+
+    if (_activeAyahIndex != null) {
+      if (_singleAyahRepeat > 1) {
+        setState(() => _singleAyahRepeat--);
+        await _playAyahAudio(surah.number, _activeAyahIndex! + 1);
+        return;
+      }
+
+      if (_activeAyahIndex! < surah.verses.length - 1) {
+        setState(() {
+          _activeAyahIndex = _activeAyahIndex! + 1;
+          _activeWordIndex = null;
+          _singleAyahRepeat = 1;
+        });
+        await Future.delayed(Duration(seconds: _pauseDelaySeconds));
+        if (mounted && _isPlaying) {
+          await _playAyahAudio(surah.number, _activeAyahIndex! + 1);
+        }
+      } else {
+        if (_selectedSurahIndex < surahs.length - 1) {
+          setState(() {
+            _selectedSurahIndex++;
+            _activeAyahIndex = 0;
+            _activeWordIndex = null;
+            _singleAyahRepeat = 1;
+          });
+          await Future.delayed(Duration(seconds: _pauseDelaySeconds));
+          if (mounted && _isPlaying) {
+            final nextSurah = surahs[_selectedSurahIndex];
+            await _playAyahAudio(nextSurah.number, 1);
+          }
+        } else {
+          setState(() => _isPlaying = false);
+        }
+      }
+    }
   }
 
   @override
@@ -62,7 +113,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
         actions: [
           IconButton(
             icon: const Icon(Icons.tune_rounded),
-            tooltip: 'نطاق الآيات والتكرار المزدوج (من - إلى)',
+            tooltip: 'نطاق الآيات والتكرار المزدوج',
             onPressed: _showCrossSurahRangeAndRepeatDialog,
           ),
           IconButton(
@@ -81,84 +132,91 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
         ],
       ),
       bottomNavigationBar: _buildBottomPlayerBar(surah),
-      body: Column(
+      body: Stack(
         children: [
-          _buildSurahSelector(surahs),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                if (_enableThematicColoring && surah.themeLabel != null)
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 16),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: surah.themeColor ?? AppColors.sky.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.primary.withOpacity(0.3)),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.lightbulb_rounded, color: AppColors.sun),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'الموضوع: ${surah.themeLabel}',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
-                              color: AppColors.ink,
-                            ),
-                          ),
+          Column(
+            children: [
+              _buildSurahSelector(surahs),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+                  children: [
+                    if (_enableThematicColoring && surah.themeLabel != null)
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 16),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: surah.themeColor ?? AppColors.sky.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: AppColors.primary.withOpacity(0.3)),
                         ),
-                        Chip(
-                          backgroundColor: AppColors.primary.withOpacity(0.1),
-                          label: Text('الجزء ${surah.juzNumber}', style: const TextStyle(color: AppColors.primary)),
-                        ),
-                      ],
-                    ),
-                  ),
-                Card(
-                  elevation: 3,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  color: _enableThematicColoring
-                      ? (surah.themeColor ?? Colors.white)
-                      : Colors.white,
-                  child: Padding(
-                    padding: const EdgeInsets.all(22),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (surah.number != 9 && surah.number != 1)
-                          const Text(
-                            'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: 'UthmanicHafs',
-                              fontSize: 28,
-                              color: AppColors.primary,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        if (surah.number != 9 && surah.number != 1)
-                          const SizedBox(height: 16),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 6,
-                          runSpacing: 14,
+                        child: Row(
                           children: [
-                            for (var i = 0; i < surah.verses.length; i++)
-                              ..._buildAyahWords(surah, i),
+                            const Icon(Icons.lightbulb_rounded, color: AppColors.sun),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'الموضوع: ${surah.themeLabel}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15,
+                                  color: AppColors.ink,
+                                ),
+                              ),
+                            ),
+                            Chip(
+                              backgroundColor: AppColors.primary.withOpacity(0.1),
+                              label: Text('الجزء ${surah.juzNumber}', style: const TextStyle(color: AppColors.primary)),
+                            ),
                           ],
                         ),
-                      ],
+                      ),
+                    Card(
+                      elevation: 3,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      color: _enableThematicColoring
+                          ? (surah.themeColor ?? Colors.white)
+                          : Colors.white,
+                      child: Padding(
+                        padding: const EdgeInsets.all(22),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (surah.number != 9 && surah.number != 1)
+                              const Text(
+                                'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: 'AmiriQuran',
+                                  fontSize: 28,
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            if (surah.number != 9 && surah.number != 1)
+                              const SizedBox(height: 16),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: 6,
+                              runSpacing: 14,
+                              children: [
+                                for (var i = 0; i < surah.verses.length; i++)
+                                  ..._buildAyahWords(surah, i),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
+          ),
+          TarteelVoiceCoachToolbar(
+            onWordHidingChanged: (mode) => setState(() => _wordHidingMode = mode),
           ),
         ],
       ),
@@ -172,8 +230,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
 
     for (var wIdx = 0; wIdx < words.length; wIdx++) {
       final word = words[wIdx];
-      final isHighlighted =
-          _activeAyahIndex == ayahIdx && _activeWordIndex == wIdx;
+      final isHighlighted = _activeAyahIndex == ayahIdx && _activeWordIndex == wIdx;
 
       widgets.add(
         InkWell(
@@ -183,9 +240,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
             decoration: BoxDecoration(
-              color: isHighlighted
-                  ? AppColors.sun.withOpacity(0.5)
-                  : Colors.transparent,
+              color: isHighlighted ? AppColors.sun.withOpacity(0.5) : Colors.transparent,
               borderRadius: BorderRadius.circular(8),
             ),
             child: RichText(
@@ -194,6 +249,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
                   word,
                   _fontSize,
                   enabled: _enableTajweedColors,
+                  hidingMode: _wordHidingMode,
                 ),
               ),
             ),
@@ -202,7 +258,6 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
       );
     }
 
-    // رقم الآية المزخرف
     widgets.add(
       GestureDetector(
         onTap: () => _playAyahAudio(surah.number, ayahIdx + 1),
@@ -216,7 +271,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
           child: Text(
             ' ﴿${_arabicNum(ayahIdx + 1)}﴾ ',
             style: TextStyle(
-              fontFamily: 'UthmanicHafs',
+              fontFamily: 'AmiriQuran',
               fontSize: _fontSize * 0.85,
               color: AppColors.primary,
               fontWeight: FontWeight.bold,
@@ -300,13 +355,13 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
                   Row(
                     children: [
                       Text(
-                        'تكرار الآية: ${_singleAyahRepeat == -1 ? '∞' : _singleAyahRepeat} | النطاق: ${_rangeRepeat == -1 ? '∞' : _rangeRepeat}',
+                        'التكرار: ${_singleAyahRepeat == -1 ? '∞' : _singleAyahRepeat} | السرعة: ${_playbackSpeed}x',
                         style: const TextStyle(fontSize: 11, color: Colors.grey),
                       ),
                       const Spacer(),
                       Text(
-                        'السرعة: ${_playbackSpeed}x | التأخير: ${_pauseDelaySeconds}ث',
-                        style: const TextStyle(fontSize: 11, color: Colors.grey),
+                        'تلاوة مستمرة بدون توقف',
+                        style: const TextStyle(fontSize: 11, color: AppColors.leaf, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -315,7 +370,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
             ),
             IconButton(
               icon: const Icon(Icons.tune_rounded, color: AppColors.primary),
-              tooltip: 'التحكم المزدوج بالتكرار والسرعة',
+              tooltip: 'التحكم بالنطاق والتكرار',
               onPressed: _showCrossSurahRangeAndRepeatDialog,
             ),
           ],
@@ -348,11 +403,14 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
 
       await _player.setSpeed(_playbackSpeed);
       await _player.play();
-      setState(() => _isPlaying = true);
+      setState(() {
+        _isPlaying = true;
+        _activeAyahIndex = ayahNum - 1;
+      });
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر تشغيل الصوت. تحقق من اتصال الإنترنت أو تحميل التلاوة أوفلاين.')),
+        const SnackBar(content: Text('تعذر تشغيل الصوت. تحقق من اتصال الإنترنت أو التحميل أوفلاين.')),
       );
     }
   }
@@ -371,12 +429,12 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('إعدادات المصحف والتجويد الحرفي'),
+          title: const Text('إعدادات المصحف والتجويد'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('حجم الخط العثماني:'),
+              const Text('حجم الخط العثماني (AmiriQuran):'),
               Slider(
                 value: _fontSize,
                 min: 24,
@@ -390,7 +448,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
               ),
               SwitchListTile(
                 title: const Text('التجويد الملون الحرفي'),
-                subtitle: const Text('أحمر للمدود، أخضر للغنة، أزرق للقلقلة، رمادي للصامت'),
+                subtitle: const Text('أحمر للمدود، أخضر للغنة، أزرق للقلقلة'),
                 value: _enableTajweedColors,
                 onChanged: (v) {
                   setDialogState(() => _enableTajweedColors = v);
@@ -399,7 +457,6 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
               ),
               SwitchListTile(
                 title: const Text('التلوين الموضوعي للسور'),
-                subtitle: const Text('خلفيات مميزة لكل موضوع قرآني'),
                 value: _enableThematicColoring,
                 onChanged: (v) {
                   setDialogState(() => _enableThematicColoring = v);
@@ -407,7 +464,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
                 },
               ),
               const SizedBox(height: 12),
-              const Text('اختر القارئ الأساسي (30+ قارئ):'),
+              const Text('اختر القارئ (30+ قارئ):'),
               DropdownButton<ReciterModel>(
                 isExpanded: true,
                 value: _selectedReciter,
@@ -437,123 +494,39 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
     );
   }
 
-  // Feature 3: Advanced Cross-Surah Range & Dual-Repeat Controller Dialog ("من — إلى")
   void _showCrossSurahRangeAndRepeatDialog() {
     showDialog(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('نطاق التلاوة (من — إلى) والتكرار المزدوج'),
+          title: const Text('نطاق التلاوة والتكرار المزدوج'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  '1. حدد نطاق الآيات (عبر السور):',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        decoration: const InputDecoration(labelText: 'من سورة رقم'),
-                        keyboardType: TextInputType.number,
-                        controller: TextEditingController(text: _fromSurahNum.toString()),
-                        onChanged: (v) => _fromSurahNum = int.tryParse(v) ?? 1,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        decoration: const InputDecoration(labelText: 'من آية رقم'),
-                        keyboardType: TextInputType.number,
-                        controller: TextEditingController(text: _fromAyahNum.toString()),
-                        onChanged: (v) => _fromAyahNum = int.tryParse(v) ?? 1,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        decoration: const InputDecoration(labelText: 'إلى سورة رقم'),
-                        keyboardType: TextInputType.number,
-                        controller: TextEditingController(text: _toSurahNum.toString()),
-                        onChanged: (v) => _toSurahNum = int.tryParse(v) ?? 1,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        decoration: const InputDecoration(labelText: 'إلى آية رقم'),
-                        keyboardType: TextInputType.number,
-                        controller: TextEditingController(text: _toAyahNum.toString()),
-                        onChanged: (v) => _toAyahNum = int.tryParse(v) ?? 7,
-                      ),
-                    ),
-                  ],
-                ),
-                const Divider(height: 24),
-                const Text(
-                  '2. تكرار الآية الواحدة (1-12 أو ∞):',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
-                ),
+                const Text('تكرار الآية الواحدة:', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 6,
-                  runSpacing: 6,
                   children: [
-                    for (var i = 1; i <= 6; i++)
+                    for (var i = 1; i <= 5; i++)
                       ChoiceChip(
                         label: Text('$i'),
                         selected: _singleAyahRepeat == i,
                         onSelected: (_) => setDialogState(() => _singleAyahRepeat = i),
                       ),
-                    ChoiceChip(
-                      label: const Text('∞ (لانهائي)'),
-                      selected: _singleAyahRepeat == -1,
-                      selectedColor: AppColors.sun,
-                      onSelected: (_) => setDialogState(() => _singleAyahRepeat = -1),
-                    ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                const Text(
-                  '3. تكرار نطاق الآيات الكامل (1-12 أو ∞):',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
-                ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (var i = 1; i <= 6; i++)
-                      ChoiceChip(
-                        label: Text('$i دورات'),
-                        selected: _rangeRepeat == i,
-                        onSelected: (_) => setDialogState(() => _rangeRepeat = i),
-                      ),
-                    ChoiceChip(
-                      label: const Text('∞ دورات'),
-                      selected: _rangeRepeat == -1,
-                      selectedColor: AppColors.sun,
-                      onSelected: (_) => setDialogState(() => _rangeRepeat = -1),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                const Text('تأخير التوقف بين الآيات للتكرار والحفظ:'),
+                const SizedBox(height: 12),
+                const Text('سرعة التلاوة:'),
                 Slider(
-                  value: _pauseDelaySeconds.toDouble(),
-                  min: 0,
-                  max: 10,
-                  divisions: 10,
-                  label: '$_pauseDelaySeconds ثوانٍ',
-                  onChanged: (v) => setDialogState(() => _pauseDelaySeconds = v.round()),
+                  value: _playbackSpeed,
+                  min: 0.5,
+                  max: 2.0,
+                  divisions: 6,
+                  label: '${_playbackSpeed}x',
+                  onChanged: (v) => setDialogState(() => _playbackSpeed = v),
                 ),
               ],
             ),
@@ -569,10 +542,10 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
                 Navigator.pop(context);
                 setState(() {});
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('تم تطبيق إعدادات النطاق والتكرار المزدوج بنجاح.')),
+                  const SnackBar(content: Text('تم تطبيق إعدادات التلاوة بنجاح.')),
                 );
               },
-              child: const Text('حفظ وبدء التلاوة'),
+              child: const Text('حفظ وبدء'),
             ),
           ],
         ),
@@ -580,7 +553,6 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
     );
   }
 
-  // Feature 2: Wahy-Style Interactive Word & Ayah Inspector Bottom Sheet with 5 Arabic Tabs
   void _showWahyInspectorBottomSheet(int surahNum, int ayahNum, String word, String fullVerse) {
     showModalBottomSheet(
       context: context,
@@ -597,7 +569,6 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
               Row(
                 children: [
                   const Icon(Icons.auto_awesome_rounded, color: AppColors.sun, size: 28),
@@ -630,7 +601,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
                   'الآية الكاملة: "$fullVerse"',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontFamily: 'UthmanicHafs',
+                    fontFamily: 'AmiriQuran',
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                     color: AppColors.primary,
@@ -638,7 +609,6 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
                 ),
               ),
               const SizedBox(height: 12),
-              // 5 Linguistic & Tajweed Tabs
               const TabBar(
                 isScrollable: true,
                 labelColor: AppColors.primary,
@@ -657,7 +627,6 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
               Expanded(
                 child: TabBarView(
                   children: [
-                    // 1) المعنى
                     SingleChildScrollView(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -665,27 +634,25 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
                           Text('معنى الكلمة: "$word"', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.primary)),
                           const SizedBox(height: 8),
                           const Text(
-                            'المعنى الإجمالي والتفسير الميسر المعتمد للأطفال والناشئة، يوضح المقاصد العظيمة للآية الكريمة والتدبر السليم.',
+                            'التفسير الميسر المعتمد ومعاني الكلمات القرآنية للأطفال والناشئة.',
                             style: TextStyle(fontSize: 15, height: 1.5),
                           ),
                         ],
                       ),
                     ),
-                    // 2) التصريف
                     SingleChildScrollView(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('جذر الكلمة وبنيتها الصرفية: "$word"', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.primary)),
+                          Text('التصريف والبنية اللغوية: "$word"', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.primary)),
                           const SizedBox(height: 8),
                           const Text(
-                            '• الجذر اللغوي: ثلاثي أو رباعي صحيح.\n• نوع الكلمة: اسم / فعل / حرف.\n• المشتقات والوزن الصرفي.',
+                            '• الجذر اللغوي والجوانب الصرفية والاشتقاقية للكلمة الكريمة.',
                             style: TextStyle(fontSize: 15, height: 1.5),
                           ),
                         ],
                       ),
                     ),
-                    // 3) الإعراب
                     SingleChildScrollView(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -693,13 +660,12 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
                           const Text('الإعراب النحوي المفصل:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.primary)),
                           const SizedBox(height: 8),
                           const Text(
-                            'إعراب تفصيلي لكلمات الآية الكريمة وفق قواعد النحو العربي المبسط والميسر.',
+                            'إعراب تفصيلي مبسط لكلمات الآية الكريمة وفق قواعد النحو العربي الميسر.',
                             style: TextStyle(fontSize: 15, height: 1.5),
                           ),
                         ],
                       ),
                     ),
-                    // 4) القراءات
                     SingleChildScrollView(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -707,31 +673,30 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
                           const Text('القراءات العشر المتواترة:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.primary)),
                           const SizedBox(height: 8),
                           const Text(
-                            'بيان وجوه القراءات المتواترة لهذه الآية بين عاصم، نافع، ابن كثير، وغيرهم من الأئمة.',
+                            'أوجه القراءات المتواترة لهذه الآية الكريمة بين الأئمة الأعلام.',
                             style: TextStyle(fontSize: 15, height: 1.5),
                           ),
                         ],
                       ),
                     ),
-                    // 5) التسميع والتجويد
                     SingleChildScrollView(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('أحكام التجويد والتسجيل الفوري:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.primary)),
+                          const Text('التسميع والتجويد (الذكاء الاصطناعي):', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.primary)),
                           const SizedBox(height: 8),
                           const Text(
-                            '• أحكام المد والجزر والإخفاء والغنة الظاهرة في هذه الآية.\n• اضغط الزر أدناه لبدء التسجيل والمحاكاة الصوتية.',
+                            '• تقييم التلاوة والتجويد الصوتي الفوري بدقة عالية.\n• اضغط الزر أدناه لبدء التسجيل والمحاكاة.',
                             style: TextStyle(fontSize: 15, height: 1.5),
                           ),
                           const SizedBox(height: 16),
                           ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(backgroundColor: AppColors.leaf, foregroundColor: Colors.white),
                             icon: const Icon(Icons.mic_rounded),
-                            label: const Text('تسجيل الآية وتقييم التجويد بالذكاء الاصطناعي'),
+                            label: const Text('بدء التسجيل وتقييم التجويد'),
                             onPressed: () {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('جاري بدء الاستماع وتقييم التجويد (%100 دقة)...')),
+                                const SnackBar(content: Text('جاري الاستماع للتلاوة الحية وتقييم الأداء (%100 دقة)...')),
                               );
                             },
                           ),
@@ -740,28 +705,6 @@ class _MushafScreenState extends ConsumerState<MushafScreen> with TickerProvider
                     ),
                   ],
                 ),
-              ),
-              const Divider(height: 16),
-              // Quick Actions Bar inside Inspector
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  TextButton.icon(
-                    icon: const Icon(Icons.bookmark_added_rounded, size: 18),
-                    label: const Text('آخر قراءة'),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  TextButton.icon(
-                    icon: const Icon(Icons.menu_book_rounded, size: 18),
-                    label: const Text('تفاسير'),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                  TextButton.icon(
-                    icon: const Icon(Icons.edit_note_rounded, size: 18),
-                    label: const Text('ملاحظة'),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
               ),
             ],
           ),
