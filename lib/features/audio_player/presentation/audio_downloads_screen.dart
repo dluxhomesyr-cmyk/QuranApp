@@ -110,7 +110,7 @@ class _AudioDownloadsScreenState extends ConsumerState<AudioDownloadsScreen> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: isSelected ? Colors.white : AppColors.secondary,
+                                    color: isSelected ? Colors.white : Colors.amber.shade700,
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
