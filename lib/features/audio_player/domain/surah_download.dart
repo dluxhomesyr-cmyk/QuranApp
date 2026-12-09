@@ -1,4 +1,4 @@
-enum DownloadStatus { notDownloaded, downloading, downloaded, failed }
+﻿enum DownloadStatus { notDownloaded, downloading, downloaded, failed }
 
 /// حالة تحميل سورة لقارئ معيّن.
 class SurahDownload {

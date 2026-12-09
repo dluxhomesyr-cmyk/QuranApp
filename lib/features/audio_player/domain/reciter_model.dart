@@ -1,4 +1,4 @@
-/// نموذج القارئ. مصادر الصوت: everyayah.com (ملف لكل آية، يسهّل التكرار والتظليل).
+﻿/// نموذج القارئ. مصادر الصوت: everyayah.com (ملف لكل آية، يسهّل التكرار والتظليل).
 class ReciterModel {
   const ReciterModel({
     required this.id,

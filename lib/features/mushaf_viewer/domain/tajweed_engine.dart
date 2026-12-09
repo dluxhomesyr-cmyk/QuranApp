@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 /// محرك تلوين التجويد وعرض الكلمات المتصلة (Tajweed & Connected Word Engine):
 /// - لا يقوم بتقسيم الحروف نهائياً للحفاظ على الروابط والتشكيل (Ligatures).

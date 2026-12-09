@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 
 class LivingTreeScreen extends StatefulWidget {
@@ -55,7 +55,7 @@ class _LivingTreeScreenState extends State<LivingTreeScreen> {
       treeIcon = Icons.spa_rounded;
     } else if (_treeStage == 2) {
       stageTitle = 'أزهار متفتحة وعبق قرآني مبارك';
-      treeColor = AppColors.leaf;
+      treeColor = AppColors.primary;
       treeIcon = Icons.local_florist_rounded;
     } else {
       stageTitle = 'شجرة مثمرة يانعة بالسور المحفوظة';
@@ -94,7 +94,7 @@ class _LivingTreeScreenState extends State<LivingTreeScreen> {
                 children: [
                   _Badge(title: 'المرحلة', value: '$_treeStage / 3', icon: Icons.trending_up_rounded, color: AppColors.primary),
                   _Badge(title: 'الري والحفظ', value: '$_waterDrops%', icon: Icons.water_drop_rounded, color: AppColors.sky),
-                  _Badge(title: 'الثمار', value: '${_treeStage == 3 ? _completedSurahs.length : 0}', icon: Icons.eco_rounded, color: AppColors.sun),
+                  _Badge(title: 'الثمار', value: '${_treeStage == 3 ? _completedSurahs.length : 0}', icon: Icons.eco_rounded, color: Colors.amber.shade700),
                 ],
               ),
               const SizedBox(height: 20),
@@ -135,8 +135,8 @@ class _LivingTreeScreenState extends State<LivingTreeScreen> {
                   alignment: WrapAlignment.center,
                   children: _completedSurahs
                       .map((s) => Chip(
-                            backgroundColor: AppColors.sun.withOpacity(0.3),
-                            avatar: const Icon(Icons.eco_rounded, size: 16, color: AppColors.sun),
+                            backgroundColor: Colors.amber.shade700.withOpacity(0.3),
+                            avatar: const Icon(Icons.eco_rounded, size: 16, color: Colors.amber.shade700),
                             label: Text('سورة $s', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                           ))
                       .toList(),
@@ -147,7 +147,7 @@ class _LivingTreeScreenState extends State<LivingTreeScreen> {
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.leaf,
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),

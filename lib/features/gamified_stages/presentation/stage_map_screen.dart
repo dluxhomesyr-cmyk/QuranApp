@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -96,17 +96,17 @@ class _StageMapScreenState extends State<StageMapScreen> {
                       duration: const Duration(milliseconds: 500),
                       padding: const EdgeInsets.all(40),
                       decoration: BoxDecoration(
-                        color: _isListening ? Colors.red.withOpacity(0.1) : AppColors.leaf.withOpacity(0.1),
+                        color: _isListening ? Colors.red.withOpacity(0.1) : AppColors.primary.withOpacity(0.1),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: _isListening ? Colors.red : AppColors.leaf,
+                          color: _isListening ? Colors.red : AppColors.primary,
                           width: 4,
                         ),
                       ),
                       child: Icon(
                         _isListening ? Icons.mic_rounded : Icons.play_circle_fill_rounded,
                         size: 100,
-                        color: _isListening ? Colors.red : AppColors.leaf,
+                        color: _isListening ? Colors.red : AppColors.primary,
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -115,7 +115,7 @@ class _StageMapScreenState extends State<StageMapScreen> {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: _isListening ? Colors.red : AppColors.leaf,
+                        color: _isListening ? Colors.red : AppColors.primary,
                       ),
                     ),
                   ],

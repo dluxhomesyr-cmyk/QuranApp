@@ -1,4 +1,4 @@
-import '../domain/reciter_model.dart';
+﻿import '../domain/reciter_model.dart';
 
 /// بناء روابط ملفات الآيات (ملف mp3 لكل آية).
 class AyahAudioUrls {

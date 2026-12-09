@@ -1,4 +1,4 @@
-import '../domain/reciter_model.dart';
+﻿import '../domain/reciter_model.dart';
 
 /// دليل شامل لأكثر من 30 قارئاً مشهوراً ومصحف معلم (عبر EveryAyah و Quran.com CDN).
 class RecitersCatalog {

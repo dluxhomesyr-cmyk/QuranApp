@@ -1,4 +1,4 @@
-import 'package:sqflite/sqflite.dart';
+﻿import 'package:sqflite/sqflite.dart';
 
 /// أسماء الجداول والأعمدة المهمة في مكان واحد.
 class DbTables {

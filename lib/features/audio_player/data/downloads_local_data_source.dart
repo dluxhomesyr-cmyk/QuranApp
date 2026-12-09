@@ -1,4 +1,4 @@
-import 'package:sqflite/sqflite.dart';
+﻿import 'package:sqflite/sqflite.dart';
 
 import '../../../core/database/database_helper.dart';
 import '../domain/surah_download.dart';

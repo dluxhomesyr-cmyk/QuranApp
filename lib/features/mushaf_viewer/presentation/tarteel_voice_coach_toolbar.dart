@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 
 /// شريط أدوات التحفيظ العائم ونظام الذكاء الاصطناعي الصوتي (على غرار تارتيل):
@@ -36,14 +36,14 @@ class _TarteelVoiceCoachToolbarState extends State<TarteelVoiceCoachToolbar> {
               offset: const Offset(0, 4),
             ),
           ],
-          border: Border.all(color: AppColors.leaf.withOpacity(0.5), width: 1.5),
+          border: Border.all(color: AppColors.primary.withOpacity(0.5), width: 1.5),
         ),
         child: Row(
           children: [
             // زر الميكروفون العائم للتسميع الصوتي
             FloatingActionButton.small(
               heroTag: 'tarteelMicBtn',
-              backgroundColor: _isListening ? Colors.red : AppColors.leaf,
+              backgroundColor: _isListening ? Colors.red : AppColors.primary,
               foregroundColor: Colors.white,
               tooltip: 'التحقق الصوتي الذكي للتلاوة',
               onPressed: () {
@@ -71,7 +71,7 @@ class _TarteelVoiceCoachToolbarState extends State<TarteelVoiceCoachToolbar> {
                   const SizedBox(height: 2),
                   Text(
                     _isListening ? 'استماع مباشر... الدقة: $_accuracyScore%' : 'جاهز للاستماع والتقييم الفوري',
-                    style: TextStyle(fontSize: 11, color: _isListening ? AppColors.leaf : Colors.grey),
+                    style: TextStyle(fontSize: 11, color: _isListening ? AppColors.primary : Colors.grey),
                   ),
                 ],
               ),
