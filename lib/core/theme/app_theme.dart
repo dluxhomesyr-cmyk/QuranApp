@@ -3,14 +3,22 @@
 class AppColors {
   AppColors._();
 
-  static const Color emeraldGreen = Color(0xFF0D4D3B);
-  static const Color softGold = Color(0xFFC8A951);
-  static const Color parchment = Color(0xFFFBF9F4);
-  static const Color darkBackground = Color(0xFF121816);
-  static const Color ink = Color(0xFF1E2923);
-  static const Color lightInk = Color(0xFF64748B);
-  static const Color primary = Color(0xFF0D4D3B);
-  static const Color accent = Color(0xFFC8A951);
+  // اللون الأساسي: تركواز مائل للزرقة (مأخوذ من أيقونة غَرْسُ الهُدَى)
+  static const Color skyBlue = Color(0xFF4FA3E0);
+  static const Color deepTeal = Color(0xFF1F6F78);
+  static const Color sunGold = Color(0xFFF2B93B);
+  static const Color grassGreen = Color(0xFF6BBF59);
+  static const Color cream = Color(0xFFFFF8E6);
+  static const Color darkBackground = Color(0xFF10252B);
+  static const Color ink = Color(0xFF1B3A4B);
+  static const Color lightInk = Color(0xFF5B7480);
+  static const Color primary = deepTeal;
+  static const Color accent = sunGold;
+
+  // أسماء قديمة تستخدمها شاشات سابقة، وقيمها الآن من الألوان الجديدة.
+  static const Color emeraldGreen = deepTeal;
+  static const Color softGold = sunGold;
+  static const Color parchment = cream;
 }
 
 class AppTheme {

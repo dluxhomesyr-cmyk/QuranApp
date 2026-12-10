@@ -6,11 +6,15 @@ import 'core/database/database_helper.dart';
 import 'core/theme/app_theme.dart';
 import 'features/gamified_stages/presentation/stage_map_screen.dart';
 import 'features/mushaf_viewer/mushaf_screen.dart';
+import 'features/splash/presentation/splash_screen.dart';
+import 'features/support_gate/presentation/support_gate_screen.dart';
 import 'main_shell.dart';
 
 final GoRouter _router = GoRouter(
-  initialLocation: '/',
+  initialLocation: '/splash',
   routes: [
+    GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
+    GoRoute(path: '/support', builder: (context, state) => const SupportGateScreen()),
     GoRoute(path: '/', builder: (context, state) => const MainShell()),
     GoRoute(path: '/stages', builder: (context, state) => const StageMapScreen()),
     GoRoute(path: '/mushaf', builder: (context, state) => const MushafScreen()),
@@ -29,7 +33,7 @@ class GhirasHudaApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'غِراس الهُدَى',
+      title: 'غَرْسُ الهُدَى',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       routerConfig: _router,

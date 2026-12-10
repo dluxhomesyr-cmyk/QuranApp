@@ -60,7 +60,7 @@ class _SettingsTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('الإعدادات - غِراس الهُدَى'),
+        title: const Text('الإعدادات - غَرْسُ الهُدَى'),
         backgroundColor: AppColors.emeraldGreen,
       ),
       body: ListView(
@@ -99,8 +99,8 @@ class _SettingsTab extends StatelessWidget {
           Card(
             child: ListTile(
               leading: const Icon(Icons.info_outline_rounded, color: AppColors.emeraldGreen),
-              title: const Text('عن تطبيق غِراس الهُدَى'),
-              subtitle: const Text('الإصدار 0.2.0 - تارتيل القرآن'),
+              title: const Text('عن تطبيق غَرْسُ الهُدَى'),
+              subtitle: const Text('الإصدار 0.2.0 - مجاني بالكامل'),
               trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
               onTap: () {},
             ),
