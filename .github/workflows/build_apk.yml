@@ -26,8 +26,13 @@ jobs:
           sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/g' android/app/src/main/AndroidManifest.xml
       - name: Generate launcher icons
         run: |
+          mkdir -p assets/branding
           flutter pub get
-          dart run flutter_launcher_icons
+          if [ -f assets/branding/app_icon.png ]; then
+            dart run flutter_launcher_icons
+          else
+            echo "app_icon.png not found - skipping launcher icons"
+          fi
       - name: Build release APK
         run: |
           flutter pub get
