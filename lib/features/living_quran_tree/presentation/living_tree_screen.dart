@@ -50,7 +50,7 @@ class _LivingTreeScreenState extends State<LivingTreeScreen> {
       treeColor = Colors.brown.shade400;
       treeIcon = Icons.dry_rounded;
     } else if (_treeStage == 1) {
-      stageTitle = 'تبدأ بالازخضار وبصق أوراق جديدة';
+      stageTitle = 'تبدأ بالاخضرار وتُنبت أوراقاً جديدة';
       treeColor = Colors.lightGreen;
       treeIcon = Icons.spa_rounded;
     } else if (_treeStage == 2) {
@@ -136,7 +136,7 @@ class _LivingTreeScreenState extends State<LivingTreeScreen> {
                   children: _completedSurahs
                       .map((s) => Chip(
                             backgroundColor: Colors.amber.shade700.withOpacity(0.3),
-                            avatar: const Icon(Icons.eco_rounded, size: 16, color: Colors.amber.shade700),
+                            avatar: Icon(Icons.eco_rounded, size: 16, color: Colors.amber.shade700),
                             label: Text('سورة $s', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                           ))
                       .toList(),
