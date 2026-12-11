@@ -19,6 +19,9 @@ class AppColors {
   static const Color emeraldGreen = deepTeal;
   static const Color softGold = sunGold;
   static const Color parchment = cream;
+  static const Color background = cream;
+  static const Color sky = skyBlue;
+  static const Color candy = Color(0xFFD9643A);
 }
 
 class AppTheme {
