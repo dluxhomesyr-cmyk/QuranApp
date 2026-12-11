@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "489743822735",
+    "project_id": "gharsalhuda",
+    "storage_bucket": "gharsalhuda.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:489743822735:android:f633bc769c9effa4bb25fa",
+        "android_client_info": {
+          "package_name": "com.gharsalhuda.quran_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "489743822735-f9mrv251hp5d453vi9q9l6uq7daqorab.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gharsalhuda.quran_app",
+            "certificate_hash": "2bd8923fffbd9254d4addf6dfb093bf0c54db87d"
+          }
+        },
+        {
+          "client_id": "489743822735-egvf20ckhtsk56qhiiicolssae62tsg5.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAEvAx-EaI4ULJLTMawFOuiKV77mn-xw30"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "489743822735-egvf20ckhtsk56qhiiicolssae62tsg5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

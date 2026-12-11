@@ -7,7 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/config/support_links.dart';
 import '../data/support_gate_store.dart';
 
-/// شاشة دعم الحسابات: يفتح المستخدم كل رابط ثم يُفعَّل زر المتابعة.
+/// شاشة دعم الحسابات: الدعم طوعي ما دام kSupportGateRequired = false.
 class SupportGateScreen extends StatefulWidget {
   const SupportGateScreen({super.key});
 
@@ -97,18 +97,19 @@ class _SupportGateScreenState extends State<SupportGateScreen> {
                 ),
                 const SizedBox(height: 12),
                 const Text(
-                  'ادعم صفحتنا أولاً',
+                  'التطبيق مجاني بالكامل لوجه الله؛ نتمنى دعمكم بالاشتراك في '
+                  'حسابات المطوّر تقديراً للجهود المبذولة',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'AmiriQuran',
-                    fontSize: 26,
+                    fontSize: 20,
                     fontWeight: FontWeight.bold,
                     color: _deepTeal,
                   ),
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'التطبيق مجاني بالكامل. ولفتحه نرجو أن تفتح كل حساب '
-                  'من الأزرار التالية وتدعمه بالمتابعة أو الاشتراك.',
+                  'الدعم اختياري، ويمكنك التخطي والدخول مباشرة.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 15, height: 1.6, color: _deepTeal),
                 ),

@@ -1,4 +1,4 @@
-﻿name: build
+name: build
 on:
   push:
     branches: [ main ]
@@ -19,24 +19,38 @@ jobs:
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "cmake;3.22.1" || true
           flutter create . --platforms=android --org com.gharsalhuda --project-name quran_app
+          rm -f test/widget_test.dart
           sed -i 's/compileSdk = .*/compileSdk = 36/g' android/app/build.gradle.kts
           sed -i 's/minSdk = .*/minSdk = 24/g' android/app/build.gradle.kts
           sed -i 's/subprojects {/subprojects {\n    afterEvaluate {\n        extensions.findByType(com.android.build.gradle.BaseExtension::class.java)?.apply {\n            compileSdkVersion(36)\n        }\n    }/g' android/build.gradle.kts
           sed -i 's/android:label="[^"]*"/android:label="غَرْسُ الهُدَى"/g' android/app/src/main/AndroidManifest.xml
           sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/g' android/app/src/main/AndroidManifest.xml
-      - name: Generate launcher icons
+      - name: Inject Firebase config
+        run: python3 tools/setup_firebase.py
+      - name: Restore fixed signing key
+        env:
+          KEYSTORE: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
-          mkdir -p assets/branding
-          flutter pub get
-          if [ -f assets/branding/app_icon.png ]; then
-            dart run flutter_launcher_icons
+          if [ -n "$KEYSTORE" ]; then
+            mkdir -p "$HOME/.android"
+            echo "$KEYSTORE" | base64 -d > "$HOME/.android/debug.keystore"
           else
-            echo "app_icon.png not found - skipping launcher icons"
+            echo "::warning::DEBUG_KEYSTORE_BASE64 secret is missing - SHA-1 will change on every build"
           fi
-      - name: Build release APK
+      - name: Generate icons and splash logo
         run: |
+          python3 -m pip install --quiet pillow
+          python3 tools/make_icons.py
           flutter pub get
-          flutter build apk --release
+          dart run flutter_launcher_icons
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Build release APK
+        run: flutter build apk --release
+      - name: Print signing SHA-1
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | grep -i "SHA-1"
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:

@@ -19,6 +19,15 @@
 - [ ] المرحلة 5: ميزة المراجعة الصوتية والتعرّف على التلاوة
 - [ ] المرحلة 6: سياسة الخصوصية، حذف الحساب، توقيع AAB والنشر
 
+## تحديث 2026-12-11 (لم يُختبر بالبناء بعد)
+- [x] `tools/make_icons.py`: يولّد ملفات PNG الأربعة في `assets/branding/` أثناء البناء من `app_icon.png.jpg`.
+- [x] `tools/setup_firebase.py`: حقن `google-services.json` وإضافة Google Services (4.4.4).
+- [x] CI: مفتاح توقيع ثابت (السر `DEBUG_KEYSTORE_BASE64`)، `flutter analyze` (يفشل على الأخطاء فقط)، طباعة SHA-1.
+- [x] عنوان شاشة `/support` الجديد، والدعم اختياري.
+- [ ] إضافة السر في GitHub ثم بصمة SHA-1 في Firebase وتنزيل `google-services.json` جديد (`oauth_client` فارغ حالياً).
+- [x] روابط `kSupportLinks` هي حسابات صاحب المشروع (يوتيوب، تيك توك، إنستغرام، تيليجرام).
+- التالي: التحقق من أول بناء، ثم المرحلة 3 (دخول جوجل)، ثم مشغل الصوت.
+
 ## ملاحظات تقنية
 - يوجد ملفان باسم `mushaf_screen.dart` (في `mushaf_viewer/` و`mushaf_viewer/presentation/`)، و`main.dart` و`main_shell.dart` يستوردان كلاً منهما؛ يُوحَّدان لاحقاً.
 - الملف `tarteel_voice_coach_toolbar.dart` اسمه يشير إلى ترتيل؛ يُعاد تسميته عند مرحلة المراجعة الصوتية.
